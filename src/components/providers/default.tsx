@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner.tsx";
 import { TooltipProvider } from "@/components/ui/tooltip.tsx";
 import { AuthProvider } from "@/components/providers/auth.tsx";
 import { QueryClientProvider } from "@/components/providers/query-client.tsx";
+import { LanguageProvider } from "@/contexts/LanguageContext.tsx";
 
 export function DefaultProviders({ children }: { children: React.ReactNode }) {
   return (
@@ -15,8 +16,10 @@ export function DefaultProviders({ children }: { children: React.ReactNode }) {
         <QueryClientProvider>
           <TooltipProvider>
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-              <Toaster />
-              {children}
+              <LanguageProvider>
+                <Toaster />
+                {children}
+              </LanguageProvider>
             </ThemeProvider>
           </TooltipProvider>
         </QueryClientProvider>

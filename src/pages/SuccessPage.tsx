@@ -231,7 +231,9 @@ export default function SuccessPage() {
             
             <div className="flex justify-center gap-2 mb-4">
               {[1,2,3,4,5].map((star) => (
-                <Star key={star} className="size-8 text-yellow-500 cursor-pointer hover:scale-110 transition-transform" />
+                <button key={star} className="p-1">
+                  <Star className="size-8 text-yellow-400 hover:text-yellow-500 cursor-pointer hover:scale-110 transition-transform fill-current" />
+                </button>
               ))}
             </div>
             

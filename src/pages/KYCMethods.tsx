@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Badge } from "@/components/ui/badge.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
+import { useLanguage } from "@/contexts/LanguageContext.tsx";
 import { 
   ArrowLeft, 
   CreditCard, 
@@ -20,9 +21,9 @@ import {
 
 type KYCMethod = {
   id: string;
-  title: string;
-  subtitle: string;
-  description: string;
+  title: { hi: string; en: string };
+  subtitle: { hi: string; en: string };
+  description: { hi: string; en: string };
   icon: React.ReactNode;
   time: string;
   accuracy: string;
@@ -35,13 +36,69 @@ export default function KYCMethods() {
   const navigate = useNavigate();
   const [selectedMethod, setSelectedMethod] = useState<string | null>(null);
   const [isOffline, setIsOffline] = useState(false);
+  const { language } = useLanguage();
+
+  const content = {
+    pageTitle: {
+      hi: "वेरिफिकेशन मेथड चुनें",
+      en: "Choose Verification Method"
+    },
+    pageSubtitle: {
+      hi: "Choose Verification Method",
+      en: "वेरिफिकेशन मेथड चुनें"
+    },
+    progress: {
+      hi: "प्रगति / Progress",
+      en: "Progress / प्रगति"
+    },
+    onlineStatus: {
+      hi: "ऑनलाइन / Online",
+      en: "Online / ऑनलाइन"
+    },
+    offlineMode: {
+      hi: "ऑफलाइन मोड / Offline Mode",
+      en: "Offline Mode / ऑफलाइन मोड"
+    },
+    allServices: {
+      hi: "सभी सेवाएं उपलब्ध हैं",
+      en: "All services available"
+    },
+    limitedServices: {
+      hi: "कुछ सेवाएं सीमित हैं",
+      en: "Some services limited"
+    },
+    documentsTitle: {
+      hi: "पहचान दस्तावेज़ / Identity Documents",
+      en: "Identity Documents / पहचान दस्तावेज़"
+    },
+    chooseMethod: {
+      hi: "कोई भी एक मेथड चुनें / Choose any one method",
+      en: "Choose any one method / कोई भी एक मेथड चुनें"
+    },
+    recommended: {
+      hi: "सुझाया गया",
+      en: "Recommended"
+    },
+    needHelp: {
+      hi: "मदद चाहिए? / Need Help?",
+      en: "Need Help? / मदद चाहिए?"
+    },
+    helpDescription: {
+      hi: "कोई भी दस्तावेज़ नहीं है? आवाज़ सहायता के लिए माइक दबाएं",
+      en: "No documents? Press mic for voice assistance"
+    },
+    voiceHelp: {
+      hi: "🎤 आवाज़ सहायता शुरू करें / Start Voice Help",
+      en: "🎤 Start Voice Help / आवाज़ सहायता शुरू करें"
+    }
+  };
 
   const kycMethods: KYCMethod[] = [
     {
       id: "aadhaar",
-      title: "आधार कार्ड",
-      subtitle: "Aadhaar Card",
-      description: "OTP + बायोमेट्रिक वेरिफिकेशन",
+      title: { hi: "आधार कार्ड", en: "Aadhaar Card" },
+      subtitle: { hi: "Aadhaar Card", en: "आधार कार्ड" },
+      description: { hi: "OTP + बायोमेट्रिक वेरिफिकेशन", en: "OTP + Biometric verification" },
       icon: <CreditCard className="size-8 text-blue-600" />,
       time: "2 मिनट",
       accuracy: "99.8%",
@@ -51,9 +108,9 @@ export default function KYCMethods() {
     },
     {
       id: "pan",
-      title: "PAN कार्ड", 
-      subtitle: "PAN Card",
-      description: "तस्वीर + डेटा वेरिफिकेशन",
+      title: { hi: "PAN कार्ड", en: "PAN Card" },
+      subtitle: { hi: "PAN Card", en: "PAN कार्ड" },
+      description: { hi: "तस्वीर + डेटा वेरिफिकेशन", en: "Photo + Data verification" },
       icon: <FileText className="size-8 text-green-600" />,
       time: "3 मिनट",
       accuracy: "95.2%",
@@ -63,9 +120,9 @@ export default function KYCMethods() {
     },
     {
       id: "digilocker",
-      title: "डिजीलॉकर",
-      subtitle: "DigiLocker",
-      description: "सरकारी डिजिटल दस्तावेज़",
+      title: { hi: "डिजीलॉकर", en: "DigiLocker" },
+      subtitle: { hi: "DigiLocker", en: "डिजीलॉकर" },
+      description: { hi: "सरकारी डिजिटल दस्तावेज़", en: "Government digital documents" },
       icon: <Smartphone className="size-8 text-purple-600" />,
       time: "1 मिनट",
       accuracy: "100%",
@@ -75,9 +132,9 @@ export default function KYCMethods() {
     },
     {
       id: "driving",
-      title: "ड्राइविंग लाइसेंस",
-      subtitle: "Driving License",
-      description: "DL नंबर + फोटो वेरिफिकेशन",
+      title: { hi: "ड्राइविंग लाइसेंस", en: "Driving License" },
+      subtitle: { hi: "Driving License", en: "ड्राइविंग लाइसेंस" },
+      description: { hi: "DL नंबर + फोटो वेरिफिकेशन", en: "DL number + Photo verification" },
       icon: <Camera className="size-8 text-orange-600" />,
       time: "4 मिनट",
       accuracy: "92.5%",
@@ -86,6 +143,14 @@ export default function KYCMethods() {
       route: "/document-capture?type=dl"
     }
   ];
+
+  const getText = (key: keyof typeof content): string => {
+    const text = content[key];
+    if (!text) return "";
+    
+    // Try to get text in selected language, fallback to English
+    return text[language as keyof typeof text] || text.en || text.hi || "";
+  };
 
   const handleMethodSelect = (method: KYCMethod) => {
     if (isOffline && !method.offline) {
@@ -126,15 +191,15 @@ export default function KYCMethods() {
             <ArrowLeft className="size-5" />
           </Button>
           <div>
-            <h1 className="text-xl font-bold text-white">वेरिफिकेशन मेथड चुनें</h1>
-            <p className="text-blue-100 text-sm">Choose Verification Method</p>
+            <h1 className="text-xl font-bold text-white">{getText("pageTitle")}</h1>
+            <p className="text-blue-100 text-sm">{getText("pageSubtitle")}</p>
           </div>
         </div>
         
         {/* Progress */}
         <div className="space-y-2">
           <div className="flex justify-between text-white text-sm">
-            <span>प्रगति / Progress</span>
+            <span>{getText("progress")}</span>
             <span>25%</span>
           </div>
           <Progress value={25} className="h-2 bg-white/20" />
@@ -153,12 +218,12 @@ export default function KYCMethods() {
             <p className={`text-sm font-medium ${
               isOffline ? "text-orange-800" : "text-green-800"
             }`}>
-              {isOffline ? "ऑफलाइन मोड / Offline Mode" : "ऑनलाइन / Online"}
+              {isOffline ? getText("offlineMode") : getText("onlineStatus")}
             </p>
             <p className={`text-xs ${
               isOffline ? "text-orange-600" : "text-green-600"  
             }`}>
-              {isOffline ? "कुछ सेवाएं सीमित हैं" : "सभी सेवाएं उपलब्ध हैं"}
+              {isOffline ? getText("limitedServices") : getText("allServices")}
             </p>
           </div>
           <Button
@@ -176,10 +241,10 @@ export default function KYCMethods() {
       <div className="px-6 space-y-4">
         <div>
           <h2 className="text-lg font-semibold text-gray-900 mb-2">
-            पहचान दस्तावेज़ / Identity Documents
+            {getText("documentsTitle")}
           </h2>
           <p className="text-sm text-gray-600">
-            कोई भी एक मेथड चुनें / Choose any one method
+            {getText("chooseMethod")}
           </p>
         </div>
 
@@ -214,10 +279,10 @@ export default function KYCMethods() {
                       <div className="flex items-start justify-between">
                         <div>
                           <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-semibold text-gray-900">{method.title}</h3>
+                            <h3 className="font-semibold text-gray-900">{method.title[language as keyof typeof method.title] || method.title.en}</h3>
                             {method.recommended && (
                               <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs">
-                                सुझाया गया
+                                {getText("recommended")}
                               </Badge>
                             )}
                             {isOffline && !method.offline && (
@@ -226,8 +291,8 @@ export default function KYCMethods() {
                               </Badge>
                             )}
                           </div>
-                          <p className="text-sm text-gray-500 mb-1">{method.subtitle}</p>
-                          <p className="text-xs text-gray-600">{method.description}</p>
+                          <p className="text-sm text-gray-500 mb-1">{method.subtitle[language as keyof typeof method.subtitle] || method.subtitle.en}</p>
+                          <p className="text-xs text-gray-600">{method.description[language as keyof typeof method.description] || method.description.en}</p>
                         </div>
                         
                         {!isDisabled && (
@@ -265,22 +330,22 @@ export default function KYCMethods() {
         {/* Help Section */}
         <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 mt-6">
           <h3 className="font-semibold text-blue-900 mb-2">
-            मदद चाहिए? / Need Help?
+            {getText("needHelp")}
           </h3>
           <p className="text-sm text-blue-800 mb-3">
-            कोई भी दस्तावेज़ नहीं है? आवाज़ सहायता के लिए माइक दबाएं
+            {getText("helpDescription")}
           </p>
           <Button 
             variant="outline" 
             className="w-full"
           >
-            🎤 आवाज़ सहायता शुरू करें / Start Voice Help
+            {getText("voiceHelp")}
           </Button>
         </div>
       </div>
 
       {/* Bottom Navigation */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-lg border-t px-6 py-4">
+      <div className="bg-white/90 backdrop-blur-lg border-t px-6 py-4 mt-6">
         <div className="flex justify-center mb-2">
           <div className="w-32 h-1 bg-gray-300 rounded-full"></div>
         </div>
